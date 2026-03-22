@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sudenaz Çakır | To-Do List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 via-purple-100 to-pink-50 min-h-screen flex flex-col text-gray-800">
+
+<!-- NAVBAR -->
+<nav class="bg-white shadow-md">
+  <ul class="flex flex-wrap gap-3 text-sm sm:text-base font-medium">
+
+    <h1 class="text-2xl font-bold text-blue-600">
+      Sudenaz Çakır
+    </h1>
+
+    <ul class="flex space-x-6 font-medium">
+      <li><a href="index.html" class="hover:text-blue-500">Home</a></li>
+      <li><a href="education.html" class="hover:text-blue-500">Education</a></li>
+      <li><a href="projects.html" class="hover:text-blue-500">Projects</a></li>
+      <li><a href="todo.html" class="text-blue-600 font-semibold">To-Do</a></li>
+    </ul>
+
+  </div>
+</nav>
+
+<!-- MAIN -->
+<section class="max-w-5xl mx-auto mt-6 px-4 sm:px-6 py-6 flex-grow">
+
+   <h2 class="text-3xl font-bold text-center mb-6">My To-Do List</h2>
+
+  <!-- INPUT -->
+  <div class="flex flex-col sm:flex-row gap-3 mb-6">
+    <input id="taskInput" type="text" placeholder="Enter a task..."
+      class="flex-1 p-3 rounded-lg border border-gray-300 focus:outline-none">
+
+    <button onclick="addTask()"
+      class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
+      Add
+    </button>
+  </div>
+
+  <!-- COUNTER -->
+  <div class="text-center mb-4">
+    <p id="counter" class="text-gray-700">0 tasks</p>
+  </div>
+
+  <!-- TASK LIST -->
+  <ul id="taskList" class="space-y-3"></ul>
+
+  <!-- EMPTY MESSAGE -->
+  <p id="emptyMessage" class="text-center text-gray-500 mt-4">
+    No tasks yet
+  </p>
+
+</section>
+
+<a href="#top"
+   class="fixed bottom-6 right-6 bg-white text-blue-600 border border-blue-200 px-4 py-3 rounded-full shadow-lg hover:bg-blue-50 transition">
+  ↑
+</a>
+
+
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-white text-center p-6 mt-10">
+
+  <p class="mb-3">
+    © 2026 Sudenaz Çakır
+  </p>
+
+  <div class="space-x-6">
+    <a href="https://github.com/sudenazcakir"
+      class="hover:text-blue-400 transition">
+      GitHub
+    </a>
+
+    <a href="https://linkedin.com"
+      class="hover:text-blue-400 transition">
+      LinkedIn
+    </a>
+  </div>
+
+</footer>
+
+
+
+<!-- JS -->
+<script>
+
+// TASK ARRAY
+let tasks = [];
+
+// ADD TASK
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const text = input.value.trim();
+
+  // empty task control
+  if (text === "") {
+    alert("Task cannot be empty!");
+    return;
+  }
+
+  // same task control
+  const exists = tasks.some(task => task.title.toLowerCase() === text.toLowerCase());
+
+  if (exists) {
+    const confirmAdd = confirm("This task already exists. Do you want to add it again?");
+    if (!confirmAdd) return;
+  }
+
+  // task object
+  const task = {
+    title: text,
+    completed: false,
+    important: false
+  };
+
+  tasks.push(task);
+  input.value = "";
+
+  renderTasks();
+}
+
+// RENDER TASKS
+function renderTasks() {
+
+  const list = document.getElementById("taskList");
+  const emptyMessage = document.getElementById("emptyMessage");
+
+  list.innerHTML = "";
+
+  // empty message 
+  if (tasks.length === 0) {
+    emptyMessage.style.display = "block";
+  } else {
+    emptyMessage.style.display = "none";
+  }
+
+  tasks.forEach((task, index) => {
+
+    const li = document.createElement("li");
+
+    // important style
+li.className = "p-4 rounded-lg shadow flex flex-col gap-3 " +
+  (task.important ? "bg-yellow-100" : "bg-white");
+
+    
+ // Create title element
+const span = document.createElement("span");
+
+// Initial style: truncated text with pointer cursor
+span.className = "truncate w-full sm:max-w-[60%] cursor-pointer hover:underline";
+// Set task text (add ! if important)
+span.textContent = (task.important ? "❗ " : "") + task.title;
+
+// Apply completed style 
+if (task.completed) {
+  span.classList.add("line-through", "text-gray-400");
+}
+
+// Toggle full text visibility on click
+let expanded = false;
+
+span.onclick = () => {
+  expanded = !expanded;
+
+  if (expanded) {
+    // Show full text
+    span.classList.remove("truncate");
+    span.classList.add("whitespace-normal", "break-words");
+  } else {
+    // Collapse back to truncated view
+    span.classList.add("truncate");
+    span.classList.remove("whitespace-normal", "break-words");
+  }
+};
+
+    // buttons container
+    const div = document.createElement("div");
+   div.className = "flex flex-wrap gap-2 justify-end";
+
+    // COMPLETE 
+    const completeBtn = document.createElement("button");
+    completeBtn.textContent = "✔";
+    completeBtn.className = "bg-green-500 text-white px-3 py-1 rounded";
+
+    completeBtn.onclick = () => {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    };
+
+    // EDIT 
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "✏️";
+    editBtn.className = "bg-blue-500 text-white px-3 py-1 rounded";
+
+    editBtn.onclick = () => {
+  const newText = prompt("Edit your task:", task.title);
+
+  if (newText === null) return;
+
+  const trimmedText = newText.trim();
+
+  if (trimmedText === "") {
+    alert("Task cannot be empty!");
+    return;
+  }
+
+  // Check if another task already has the same name (excluding itself)
+  const exists = tasks.some((t, i) => 
+    i !== index && t.title.toLowerCase() === trimmedText.toLowerCase()
+  );
+
+  if (exists) {
+    alert("This task already exists. Please choose a different name.");
+    return;
+  }
+
+  tasks[index].title = trimmedText;
+  renderTasks();
+};
+
+    // IMPORTANT !
+    const importantBtn = document.createElement("button");
+    importantBtn.textContent = "❗";
+    importantBtn.className = "bg-yellow-500 text-white px-3 py-1 rounded";
+
+    importantBtn.onclick = () => {
+      tasks[index].important = !tasks[index].important;
+      renderTasks();
+    };
+
+    // DELETE 
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "✖";
+    deleteBtn.className = "bg-red-500 text-white px-3 py-1 rounded";
+
+    deleteBtn.onclick = () => {
+      tasks.splice(index, 1);
+      renderTasks();
+    };
+
+    // append buttons
+    div.appendChild(completeBtn);
+    div.appendChild(editBtn);
+    div.appendChild(importantBtn);
+    div.appendChild(deleteBtn);
+
+    li.appendChild(span);
+    li.appendChild(div);
+
+    list.appendChild(li);
+  });
+
+  updateCounter();
+}
+
+// COUNTER
+function updateCounter() {
+  const counter = document.getElementById("counter");
+
+  const completed = tasks.filter(t => t.completed).length;
+  const total = tasks.length;
+
+  counter.textContent = `${completed} completed / ${total} total`;
+}
+
+</script>
+
+
+
+
+
+</body>
+</html>
